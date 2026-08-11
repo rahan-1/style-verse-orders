@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Style Verse — Order Ledger</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --paper:#F7F5F0; --paper-dim:#EEEAE1; --ink:#1E2233;
+    --navy:#1F2A44; --navy-deep:#141B2E; --brass:#B8935F; --brass-deep:#9C7A47;
+    --thread:#A13D2E; --sage:#4C6B4F; --amber:#B7791F; --slate:#5B6472;
+    --border:#E7E1D3; --border-soft:#DDD5C4;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);font-family:'IBM Plex Sans',sans-serif;color:var(--ink);}
+  .sv-serif{font-family:'Fraunces',serif;}
+  .sv-mono{font-family:'IBM Plex Mono',monospace;}
+
+  header{background:var(--navy-deep);padding:32px 20px 24px;}
+  .wrap{max-width:720px;margin:0 auto;}
+  .head-row{display:flex;align-items:flex-start;justify-content:space-between;}
+  .eyebrow{color:var(--brass);letter-spacing:.18em;font-size:12px;text-transform:uppercase;margin-bottom:4px;}
+  h1{color:var(--paper);font-size:26px;margin:0;font-weight:600;}
+  .badge{color:var(--brass);border:1px solid var(--brass);border-radius:999px;padding:4px 12px;font-size:12px;white-space:nowrap;}
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;}
+  .stat{background:rgba(255,255,255,0.05);border-radius:10px;padding:10px 12px;}
+  .stat .label{color:var(--slate);font-size:11px;margin-bottom:4px;}
+  .stat .value{font-size:17px;font-weight:600;}
+
+  main{max-width:720px;margin:0 auto;padding:20px;}
+  .controls{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;}
+  #search{flex:1;min-width:160px;border:1px solid var(--border-soft);background:#fff;border-radius:6px;padding:9px 12px;font-size:14px;outline:none;}
+  #newBtn{background:var(--navy);color:var(--paper);border:none;border-radius:6px;padding:9px 18px;font-size:14px;font-weight:500;cursor:pointer;}
+
+  .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;}
+  .tab{background:var(--paper-dim);color:var(--slate);border:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:500;white-space:nowrap;cursor:pointer;}
+  .tab.active{background:var(--navy);color:var(--paper);}
+
+  .empty{text-align:center;color:var(--slate);padding:60px 0;font-size:14px;}
+
+  .card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;}
+  .card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px;}
+  .oid{color:var(--brass-deep);font-size:12px;font-weight:600;letter-spacing:.03em;}
+  .cust{font-weight:600;font-size:16px;margin-top:2px;}
+  .phone{color:var(--slate);font-size:12px;margin-top:2px;}
+  .status-pill{font-size:11px;font-weight:500;padding:4px 10px;border-radius:999px;white-space:nowrap;}
+  .product-line{font-size:14px;margin-bottom:8px;}
+  .meta-line{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:12px;color:var(--slate);margin-bottom:10px;}
+  .meta-line b{color:var(--ink);}
+  .addr{color:var(--slate);font-size:12px;margin-bottom:10px;}
+  .card-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .status-select{font-size:12px;border:1px solid var(--border-soft);background:var(--paper-dim);color:var(--ink);border-radius:6px;padding:6px 8px;}
+  .link-btn{background:none;border:none;font-size:12px;font-weight:500;cursor:pointer;padding:6px 4px;color:var(--navy);}
+  .link-btn.del{color:var(--slate);}
+  .confirm-del{color:var(--thread);font-size:12px;}
+
+  .overlay{position:fixed;inset:0;background:rgba(20,27,46,.55);display:none;align-items:center;justify-content:center;z-index:50;padding:0;}
+  .overlay.open{display:flex;}
+  .modal{background:var(--paper);width:100%;max-width:460px;border-radius:16px 16px 0 0;padding:20px;max-height:90vh;overflow-y:auto;}
+  @media(min-width:640px){.overlay{padding:16px;}.modal{border-radius:16px;}}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+  .modal-head h2{font-size:18px;margin:0;font-weight:600;}
+  .modal-head button{background:none;border:none;color:var(--slate);font-size:14px;cursor:pointer;}
+  form label{display:block;margin-bottom:12px;}
+  form .lbl{color:var(--slate);font-size:12px;margin-bottom:4px;}
+  form input, form select, form textarea{
+    width:100%;border:1px solid var(--border-soft);background:#fff;color:var(--ink);
+    border-radius:6px;padding:8px 10px;font-size:14px;outline:none;font-family:inherit;
+  }
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  #submitBtn{width:100%;background:var(--navy);color:var(--paper);border:none;border-radius:6px;padding:11px;font-size:14px;font-weight:500;cursor:pointer;margin-top:4px;}
+  .save-error{background:#F3DCD7;color:var(--thread);border-radius:6px;padding:8px 12px;font-size:13px;margin-bottom:16px;display:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="head-row">
+      <div>
+        <div class="eyebrow">Style Verse</div>
+        <h1 class="sv-serif">Order Ledger</h1>
+      </div>
+      <div class="badge sv-mono" id="orderCount">0 orders</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="label">Active</div><div class="value sv-mono" id="statActive" style="color:var(--paper)">0</div></div>
+      <div class="stat"><div class="label">Due</div><div class="value sv-mono" id="statDue" style="color:#E8B084">৳0</div></div>
+      <div class="stat"><div class="label">Delivered ৳</div><div class="value sv-mono" id="statRevenue" style="color:#8FCB90">৳0</div></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="save-error" id="saveError">Save failed. Storage may be full or unavailable.</div>
+  <div class="controls">
+    <input id="search" placeholder="Search name, phone, or order ID">
+    <button id="newBtn">+ New order</button>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div id="list"></div>
+</main>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 class="sv-serif" id="modalTitle">New order</h2>
+      <button id="closeModal">Close</button>
+    </div>
+    <div class="save-error" id="formError">Please fill in customer name, phone and product.</div>
+    <form id="orderForm">
+      <input type="hidden" id="f-id">
+      <label><div class="lbl">Customer name</div><input id="f-customer" required></label>
+      <label><div class="lbl">Phone number</div><input id="f-phone" required></label>
+      <label><div class="lbl">Product</div><input id="f-product" placeholder="e.g. Panjabi - Navy" required></label>
+      <div class="row2">
+        <label><div class="lbl">Size</div><input id="f-size"></label>
+        <label><div class="lbl">Quantity</div><input id="f-qty" type="number" min="1" value="1"></label>
+      </div>
+      <div class="row2">
+        <label><div class="lbl">Unit price (৳)</div><input id="f-price" type="number" min="0"></label>
+        <label><div class="lbl">Advance paid (৳)</div><input id="f-advance" type="number" min="0"></label>
+      </div>
+      <label><div class="lbl">Delivery address</div><textarea id="f-address" rows="2"></textarea></label>
+      <div class="row2">
+        <label><div class="lbl">Courier</div>
+          <select id="f-courier">
+            <option>Pathao</option><option>Steadfast</option><option>RedX</option><option>Sundarban</option><option>Other</option>
+          </select>
+        </label>
+        <label><div class="lbl">Status</div>
+          <select id="f-status">
+            <option>Pending</option><option>Confirmed</option><option>Packed</option><option>Shipped</option><option>Delivered</option><option>Returned</option>
+          </select>
+        </label>
+      </div>
+      <label><div class="lbl">Order date</div><input id="f-date" type="date"></label>
+      <label><div class="lbl">Notes</div><textarea id="f-notes" rows="2"></textarea></label>
+      <button type="submit" id="submitBtn">Add order</button>
+    </form>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'sv-orders-v1';
+const STATUSES = ["Pending","Confirmed","Packed","Shipped","Delivered","Returned"];
+const STATUS_STYLE = {
+  Pending:   {bg:"#F4E7D3", fg:"#B7791F"},
+  Confirmed: {bg:"#DCE6F5", fg:"#1F2A44"},
+  Packed:    {bg:"#E7DFF0", fg:"#5B3E8C"},
+  Shipped:   {bg:"#DCEAF0", fg:"#2D6A80"},
+  Delivered: {bg:"#DEEBDD", fg:"#4C6B4F"},
+  Returned:  {bg:"#F3DCD7", fg:"#A13D2E"},
+};
+
+let orders = [];
+let filter = "All";
+let confirmDeleteId = null;
+
+function loadOrders(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    orders = raw ? JSON.parse(raw) : [];
+  }catch(e){ orders = []; }
+}
+function saveOrders(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+    document.getElementById('saveError').style.display = 'none';
+  }catch(e){
+    document.getElementById('saveError').style.display = 'block';
+  }
+}
+function fmtTk(n){
+  const v = Number(n) || 0;
+  return "৳" + v.toLocaleString('en-IN');
+}
+function nextOrderId(){
+  const nums = orders.map(o => parseInt(String(o.id).replace(/\D/g,''),10)).filter(n => !isNaN(n));
+  const max = nums.length ? Math.max(...nums) : 0;
+  return "SV-" + String(max+1).padStart(4,'0');
+}
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  const all = ["All", ...STATUSES];
+  tabs.innerHTML = all.map(s =>
+    `<button class="tab ${s===filter?'active':''}" data-status="${s}">${s}</button>`
+  ).join('');
+  tabs.querySelectorAll('.tab').forEach(btn=>{
+    btn.addEventListener('click', ()=>{ filter = btn.dataset.status; render(); });
+  });
+}
+
+function render(){
+  document.getElementById('orderCount').textContent = orders.length + " orders";
+
+  const active = orders.filter(o => !["Delivered","Returned"].includes(o.status)).length;
+  const totalDue = orders.reduce((s,o)=>{
+    const due = (Number(o.qty)||0)*(Number(o.unitPrice)||0) - (Number(o.advance)||0);
+    return s + Math.max(due,0);
+  },0);
+  const revenue = orders.filter(o=>o.status==="Delivered")
+    .reduce((s,o)=> s + (Number(o.qty)||0)*(Number(o.unitPrice)||0), 0);
+  document.getElementById('statActive').textContent = active;
+  document.getElementById('statDue').textContent = fmtTk(totalDue);
+  document.getElementById('statRevenue').textContent = fmtTk(revenue);
+
+  renderTabs();
+
+  const query = document.getElementById('search').value.trim().toLowerCase();
+  let list = orders;
+  if(filter !== "All") list = list.filter(o=>o.status===filter);
+  if(query) list = list.filter(o =>
+    o.customer.toLowerCase().includes(query) ||
+    o.phone.includes(query) ||
+    o.id.toLowerCase().includes(query)
+  );
+
+  const listEl = document.getElementById('list');
+  if(list.length === 0){
+    listEl.innerHTML = `<div class="empty">${orders.length===0 ? 'No orders yet. Tap "New order" to add your first one.' : 'No orders match this filter.'}</div>`;
+    return;
+  }
+
+  listEl.innerHTML = list.map(o=>{
+    const total = (Number(o.qty)||0)*(Number(o.unitPrice)||0);
+    const due = Math.max(total - (Number(o.advance)||0), 0);
+    const st = STATUS_STYLE[o.status] || STATUS_STYLE.Pending;
+    const statusOptions = STATUSES.map(s => `<option value="${s}" ${s===o.status?'selected':''}>${s}</option>`).join('');
+    return `
+      <div class="card">
+        <div class="card-top">
+          <div>
+            <div class="oid sv-mono">${escapeHtml(o.id)}</div>
+            <div class="cust">${escapeHtml(o.customer)}</div>
+            <div class="phone">${escapeHtml(o.phone)}</div>
+          </div>
+          <span class="status-pill" style="background:${st.bg};color:${st.fg}">${o.status}</span>
+        </div>
+        <div class="product-line">${escapeHtml(o.product)}${o.size?` · Size ${escapeHtml(o.size)}`:''} · Qty ${escapeHtml(o.qty)}</div>
+        <div class="meta-line">
+          <span>Total: <b>${fmtTk(total)}</b></span>
+          <span>Advance: <b>${fmtTk(o.advance)}</b></span>
+          <span>Due: <b style="color:${due>0?'#A13D2E':'#4C6B4F'}">${fmtTk(due)}</b></span>
+          <span>${escapeHtml(o.courier)}</span>
+          <span>${escapeHtml(o.date)}</span>
+        </div>
+        ${o.address ? `<div class="addr">${escapeHtml(o.address)}</div>` : ''}
+        <div class="card-actions">
+          <select class="status-select" data-id="${o.id}" onchange="quickStatus('${o.id}', this.value)">${statusOptions}</select>
+          <button class="link-btn" onclick="openEdit('${o.id}')">Edit</button>
+          ${confirmDeleteId === o.id
+            ? `<span class="confirm-del">Delete? </span><button class="link-btn" style="color:#A13D2E" onclick="doDelete('${o.id}')">Yes</button><button class="link-btn del" onclick="cancelDelete()">No</button>`
+            : `<button class="link-btn del" onclick="askDelete('${o.id}')">Delete</button>`
+          }
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function quickStatus(id, status){
+  const o = orders.find(x=>x.id===id);
+  if(o){ o.status = status; saveOrders(); render(); }
+}
+function askDelete(id){ confirmDeleteId = id; render(); }
+function cancelDelete(){ confirmDeleteId = null; render(); }
+function doDelete(id){
+  orders = orders.filter(o=>o.id!==id);
+  confirmDeleteId = null;
+  saveOrders(); render();
+}
+
+function openNew(){
+  document.getElementById('modalTitle').textContent = "New order";
+  document.getElementById('submitBtn').textContent = "Add order";
+  document.getElementById('orderForm').reset();
+  document.getElementById('f-id').value = "";
+  document.getElementById('f-qty').value = 1;
+  document.getElementById('f-date').value = new Date().toISOString().slice(0,10);
+  document.getElementById('formError').style.display = 'none';
+  document.getElementById('overlay').classList.add('open');
+}
+function openEdit(id){
+  const o = orders.find(x=>x.id===id);
+  if(!o) return;
+  document.getElementById('modalTitle').textContent = "Edit " + o.id;
+  document.getElementById('submitBtn').textContent = "Save changes";
+  document.getElementById('f-id').value = o.id;
+  document.getElementById('f-customer').value = o.customer;
+  document.getElementById('f-phone').value = o.phone;
+  document.getElementById('f-product').value = o.product;
+  document.getElementById('f-size').value = o.size || "";
+  document.getElementById('f-qty').value = o.qty;
+  document.getElementById('f-price').value = o.unitPrice;
+  document.getElementById('f-advance').value = o.advance;
+  document.getElementById('f-address').value = o.address || "";
+  document.getElementById('f-courier').value = o.courier;
+  document.getElementById('f-status').value = o.status;
+  document.getElementById('f-date').value = o.date;
+  document.getElementById('f-notes').value = o.notes || "";
+  document.getElementById('formError').style.display = 'none';
+  document.getElementById('overlay').classList.add('open');
+}
+function closeModal(){
+  document.getElementById('overlay').classList.remove('open');
+}
+
+document.getElementById('newBtn').addEventListener('click', openNew);
+document.getElementById('closeModal').addEventListener('click', closeModal);
+document.getElementById('overlay').addEventListener('click', (e)=>{
+  if(e.target.id === 'overlay') closeModal();
+});
+document.getElementById('search').addEventListener('input', render);
+
+document.getElementById('orderForm').addEventListener('submit', (e)=>{
+  e.preventDefault();
+  const customer = document.getElementById('f-customer').value.trim();
+  const phone = document.getElementById('f-phone').value.trim();
+  const product = document.getElementById('f-product').value.trim();
+  if(!customer || !phone || !product){
+    document.getElementById('formError').style.display = 'block';
+    return;
+  }
+  const id = document.getElementById('f-id').value;
+  const data = {
+    id: id || nextOrderId(),
+    customer, phone, product,
+    size: document.getElementById('f-size').value.trim(),
+    qty: document.getElementById('f-qty').value || 1,
+    unitPrice: document.getElementById('f-price').value || 0,
+    advance: document.getElementById('f-advance').value || 0,
+    address: document.getElementById('f-address').value.trim(),
+    courier: document.getElementById('f-courier').value,
+    status: document.getElementById('f-status').value,
+    date: document.getElementById('f-date').value,
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+  if(id){
+    const idx = orders.findIndex(o=>o.id===id);
+    if(idx > -1) orders[idx] = data;
+  }else{
+    orders.unshift(data);
+  }
+  saveOrders();
+  closeModal();
+  render();
+});
+
+loadOrders();
+render();
+</script>
+</body>
+</html>
